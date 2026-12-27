@@ -1,0 +1,62 @@
+/* ==========================================================================
+   FOLIO — DESIGN TOKENS (Midnight Instrument & Daylight Paper)
+   ========================================================================== */
+:root, [data-theme="dark"] {
+  --bg-0: #090B0E;
+  --bg-1: #10141B;
+  --bg-2: #161C26;
+  --bg-3: #1E2633;
+  --bg-glass: rgba(16, 20, 27, 0.86);
+  --border: #232B38;
+  --border-strong: #323D4F;
+  --text-0: #F1F5F9;
+  --text-1: #94A3B8;
+  --text-2: #64748B;
+  --accent: #5B8DEF;
+  --accent-hover: #76A2F8;
+  --accent-dim: rgba(91, 141, 239, 0.15);
+  --accent-glow: rgba(91, 141, 239, 0.28);
+  --accent-ink: #050F24;
+  --ok: #34D399;
+  --ok-dim: rgba(52, 211, 153, 0.14);
+  --warn: #FBBF24;
+  --warn-dim: rgba(251, 191, 36, 0.14);
+  --danger: #F87171;
+  --danger-dim: rgba(248, 113, 113, 0.15);
+  --stage-bg: #06080B;
+  --stage-grid: rgba(255, 255, 255, 0.025);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow: 0 16px 40px rgba(0, 0, 0, 0.58);
+  --radius-sm: 7px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+}
+
+[data-theme="light"] {
+  --bg-0: #F1F5F9;
+  --bg-1: #FFFFFF;
+  --bg-2: #F8FAFC;
+  --bg-3: #E2E8F0;
+  --bg-glass: rgba(255, 255, 255, 0.88);
+  --border: #DCE3ED;
+  --border-strong: #CBD5E1;
+  --text-0: #0F172A;
+  --text-1: #475569;
+  --text-2: #64748B;
+  --accent: #2563EB;
+  --accent-hover: #1D4ED8;
+  --accent-dim: rgba(37, 99, 235, 0.10);
+  --accent-glow: rgba(37, 99, 235, 0.22);
+  --accent-ink: #FFFFFF;
+  --ok: #059669;
+  --ok-dim: rgba(5, 150, 105, 0.11);
+  --warn: #D97706;
+  --warn-dim: rgba(217, 119, 6, 0.11);
+  --danger: #DC2626;
+  --danger-dim: rgba(220, 38, 38, 0.11);
+  --stage-bg: #E2E8F0;
+  --stage-grid: rgba(15, 23, 42, 0.035);
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.08);
+  --shadow: 0 14px 36px rgba(15, 23, 42, 0.14);
+}

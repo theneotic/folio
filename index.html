@@ -1,0 +1,431 @@
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Folio — Private Document Studio</title>
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="styles/layout.css">
+<link rel="stylesheet" href="styles/components.css">
+</head>
+<body data-theme="dark">
+<div class="app-shell" id="app">
+  <!-- TOPBAR -->
+  <header class="topbar" role="banner">
+    <div class="topbar-group">
+      <div class="brand" aria-label="Folio Studio">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </span>
+        <span>Folio</span>
+      </div>
+      <button type="button" class="btn-ghost doc-title-btn" id="btn-open-file" title="Open file (Ctrl+O)" aria-label="Open file">
+        <span id="doc-title-label">Open File</span>
+        <span class="dirty-dot hidden" id="dirty-dot" aria-label="Unsaved edits"></span>
+      </button>
+      <div class="seg-tabs desktop-only" id="mode-tabs" role="tablist" aria-label="Workspace mode">
+        <button type="button" class="seg-tab active" data-mode="edit" role="tab" aria-selected="true">Edit</button>
+        <button type="button" class="seg-tab" data-mode="organize" role="tab" aria-selected="false">Organize</button>
+        <button type="button" class="seg-tab" data-mode="merge" role="tab" aria-selected="false">Merge</button>
+      </div>
+    </div>
+
+    <div class="topbar-group">
+      <button type="button" class="btn-ghost" id="btn-undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
+        <svg class="icon" viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+      </button>
+      <button type="button" class="btn-ghost" id="btn-redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>
+        <svg class="icon" viewBox="0 0 24 24"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+      </button>
+      <div class="page-jump-wrap desktop-only" id="page-jump-wrap">
+        <input type="number" min="1" value="1" class="page-jump-input" id="page-jump-input" aria-label="Current page">
+        <span id="page-total-label">/ 0</span>
+      </div>
+      <button type="button" class="btn-ghost desktop-only" id="btn-search-toggle" title="Search (Ctrl+F)" aria-label="Search">
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>Find</span>
+      </button>
+      <button type="button" class="btn-ghost desktop-only" id="btn-compare-toggle" title="Before / After compare" aria-label="Before and after compare">Compare</button>
+      <button type="button" class="btn-ghost" id="btn-cmd-palette" title="Command Palette (Ctrl+K)" aria-label="Command Palette">&#8984;K</button>
+      <button type="button" class="pill-privacy desktop-only" id="btn-privacy" title="Local privacy audit">0 B sent</button>
+      <button type="button" class="btn-ghost" id="btn-theme" title="Toggle theme" aria-label="Toggle theme">&#9790;</button>
+      <button type="button" class="btn-primary" id="btn-export" disabled>Export</button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="workspace">
+    <!-- Left Rail (Desktop Pages) -->
+    <aside class="rail-left hidden" id="rail-left" aria-label="Document pages">
+      <div class="rail-header">
+        <span>Pages</span>
+        <button type="button" class="mini-btn btn-ghost" id="btn-append-pdf" title="Merge / Append another PDF">+ PDF</button>
+      </div>
+      <div class="thumb-list" id="thumb-list"></div>
+    </aside>
+
+    <!-- Center Stage -->
+    <section class="stage" id="stage" aria-label="Document stage">
+      <div class="loading-bar-wrap hidden" id="loading-bar" role="status" aria-live="polite">
+        <span id="loading-text">Loading...</span>
+        <div class="progress-track"><div class="progress-fill" id="loading-fill"></div></div>
+        <button type="button" class="mini-btn btn-danger" id="btn-loading-cancel">Cancel</button>
+      </div>
+
+      <div class="subbar hidden" id="search-bar">
+        <input type="search" class="field-input field-input-sm" id="search-input" placeholder="Search text in PDF..." aria-label="Search text" style="flex:1;min-width:160px;">
+        <span id="search-count" style="font-size:12px;color:var(--text-1);min-width:54px;text-align:center;">0 / 0</span>
+        <button type="button" class="mini-btn btn-ghost" id="btn-search-prev" aria-label="Previous match">&#9650;</button>
+        <button type="button" class="mini-btn btn-ghost" id="btn-search-next" aria-label="Next match">&#9660;</button>
+        <button type="button" class="mini-btn btn-ghost" id="btn-search-close" aria-label="Close search">&#10005;</button>
+      </div>
+
+      <div class="subbar hidden" id="compare-bar">
+        <span style="font-size:12px;font-weight:600;">Before / After Split</span>
+        <input type="range" min="0" max="100" value="50" id="compare-slider" aria-label="Before and after split position" style="flex:1;max-width:260px;">
+        <span id="compare-pct" style="font-size:12px;color:var(--text-1);">50%</span>
+        <button type="button" class="mini-btn btn-ghost" id="btn-compare-close">Done</button>
+      </div>
+
+      <!-- Empty Studio Home -->
+      <div class="center-state" id="empty-view">
+        <div class="hero-shell">
+          <div class="hero-card">
+            <span class="hero-eyebrow">100% Client-Side &bull; Zero Uploads &bull; Open Standards</span>
+            <div>
+              <h1 style="margin:0 0 8px;font-size:26px;letter-spacing:-0.03em;">Folio Document Studio</h1>
+              <p style="margin:0;color:var(--text-1);font-size:15px;">Edit PDFs, redact secrets, fill forms, run OCR, merge multi-format files, and edit Office &amp; Markdown documents directly in your browser.</p>
+            </div>
+
+            <div class="recovery-banner hidden" id="recovery-banner">
+              <div>
+                <strong style="display:block;">Recovered Unsaved Session</strong>
+                <span id="recovery-meta" style="font-size:12px;color:var(--text-1);"></span>
+              </div>
+              <div class="action-row">
+                <button type="button" class="btn-primary" id="btn-restore-session">Restore</button>
+                <button type="button" class="btn-ghost" id="btn-discard-session">Discard</button>
+              </div>
+            </div>
+
+            <div class="dropzone" id="dropzone">
+              <svg class="icon" style="width:28px;height:28px;color:var(--accent);" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <strong style="font-size:15px;">Drop any supported file to begin</strong>
+              <span style="font-size:12px;color:var(--text-2);">PDF (including rotated, cropped &amp; 200+ pages) &bull; PNG/JPEG/WebP &bull; TXT/MD &bull; DOCX &bull; CSV/XLSX &bull; PPTX</span>
+              <div class="action-row" style="margin-top:8px;justify-content:center;">
+                <button type="button" class="btn-primary" id="btn-hero-open">Open File</button>
+                <button type="button" class="btn-ghost" id="btn-hero-blank">Blank PDF</button>
+                <button type="button" class="btn-ghost" id="btn-hero-merge">Multi-File Merger</button>
+                <button type="button" class="btn-ghost" id="btn-hero-privacy">Privacy Audit</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="quick-grid">
+            <button type="button" class="quick-card" id="btn-hero-md">
+              <strong>Markdown &amp; Text</strong>
+              <span>Calm distraction-free editor with live sanitized preview &amp; PDF export.</span>
+            </button>
+            <div class="quick-card" style="cursor:default;">
+              <strong>True Redaction</strong>
+              <span>250 DPI burn-in + Info/XMP metadata strip, verified to 0 text leaks.</span>
+            </div>
+            <div class="quick-card" style="cursor:default;">
+              <strong>Hindi &amp; Marathi</strong>
+              <span>HarfBuzz vector glyph shaping for crisp Devanagari matras &amp; conjuncts.</span>
+            </div>
+            <div class="quick-card" style="cursor:default;">
+              <strong>Offline OCR &amp; Compress</strong>
+              <span>Tesseract worker (eng/hin/mar) &amp; tunable client-side PDF compression.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error State -->
+      <div class="center-state hidden" id="error-view">
+        <div class="hero-card error-card" style="max-width:560px;">
+          <div class="error-badge">&#9888; Unable to Open Document</div>
+          <p id="error-message" style="margin:0;color:var(--text-1);"></p>
+          <div class="action-row">
+            <button type="button" class="btn-primary" id="btn-error-open">Open Another File</button>
+            <button type="button" class="btn-ghost" id="btn-error-reset">Return Home</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Virtualized PDF Viewport -->
+      <div class="doc-viewport hidden" id="doc-viewport" tabindex="0"></div>
+
+      <!-- Floating Zoom Pill -->
+      <div class="stage-float-bar hidden" id="stage-float-bar">
+        <button type="button" class="btn-ghost" id="btn-float-zoom-out" aria-label="Zoom out">-</button>
+        <span id="float-zoom-label" style="font-size:12px;font-weight:600;min-width:44px;text-align:center;">100%</span>
+        <button type="button" class="btn-ghost" id="btn-float-zoom-in" aria-label="Zoom in">+</button>
+        <button type="button" class="btn-ghost" id="btn-float-zoom-fit">Fit</button>
+      </div>
+
+      <!-- Organize Grid -->
+      <div class="organize-grid hidden" id="organize-grid"></div>
+
+      <!-- Multi-Format Merger View -->
+      <div class="center-state hidden" id="merger-view"></div>
+
+      <!-- Non-PDF Adapter View (Image / MD / DOCX / XLSX / PPTX) -->
+      <div class="center-state hidden" id="adapter-view"></div>
+    </section>
+
+    <!-- Right Contextual Inspector (Desktop) -->
+    <aside class="rail-right hidden" id="rail-right" aria-label="Tools and inspector">
+      <div class="insp-section">
+        <div class="insp-title">Annotate &amp; Edit</div>
+        <div class="tool-grid" id="desktop-tool-grid">
+          <button type="button" class="tool-btn active" data-tool="select">Select</button>
+          <button type="button" class="tool-btn" data-tool="text">Add Text</button>
+          <button type="button" class="tool-btn" data-tool="replace_text">Replace Text</button>
+          <button type="button" class="tool-btn" data-tool="redact">True Redact</button>
+          <button type="button" class="tool-btn" data-tool="highlight">Highlight</button>
+          <button type="button" class="tool-btn" data-tool="ink">Draw Ink</button>
+          <button type="button" class="tool-btn" data-tool="rect">Rectangle</button>
+          <button type="button" class="tool-btn" data-tool="circle">Ellipse</button>
+          <button type="button" class="tool-btn" data-tool="arrow">Arrow</button>
+          <button type="button" class="tool-btn" data-tool="note">Note</button>
+          <button type="button" class="tool-btn" id="btn-tool-image">Image</button>
+          <button type="button" class="tool-btn" id="btn-tool-sign">Sign / Stamp</button>
+        </div>
+      </div>
+
+      <div class="insp-section">
+        <div class="insp-title">Document Actions</div>
+        <div class="tool-grid">
+          <button type="button" class="tool-btn" id="btn-tool-ocr">OCR Scan</button>
+          <button type="button" class="tool-btn" id="btn-tool-compress">Compress</button>
+        </div>
+      </div>
+
+      <!-- Contextual Selection Properties -->
+      <div class="insp-section hidden" id="inspector-props"></div>
+
+      <!-- View & Page Controls -->
+      <div class="insp-section" id="inspector-page">
+        <div class="insp-title">View &amp; Page</div>
+        <div class="prop-row">
+          <span class="prop-label">Zoom</span>
+          <div style="display:flex;gap:4px;align-items:center;">
+            <button type="button" class="mini-btn btn-ghost" id="btn-zoom-out" aria-label="Zoom out">-</button>
+            <span id="zoom-label" style="font-size:12px;min-width:44px;text-align:center;">100%</span>
+            <button type="button" class="mini-btn btn-ghost" id="btn-zoom-in" aria-label="Zoom in">+</button>
+            <button type="button" class="mini-btn btn-ghost" id="btn-zoom-fit">Fit</button>
+          </div>
+        </div>
+        <div class="action-row">
+          <button type="button" class="mini-btn btn-ghost" id="btn-page-rot-l" style="flex:1;">&#8634; -90&deg;</button>
+          <button type="button" class="mini-btn btn-ghost" id="btn-page-rot-r" style="flex:1;">&#8635; +90&deg;</button>
+          <button type="button" class="mini-btn btn-ghost" id="btn-split-extract" style="flex:1;">Split / Extract</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- PHONE BOTTOM BAR -->
+  <nav class="phone-bar" id="phone-bar" aria-label="Mobile actions">
+    <button type="button" class="btn-ghost" id="btn-mob-tools"><span>Tools</span></button>
+    <button type="button" class="btn-ghost" id="btn-mob-pages"><span>Pages</span></button>
+    <button type="button" class="btn-ghost hidden" id="btn-mob-inspect"><span>Edit Sel</span></button>
+    <button type="button" class="btn-ghost" id="btn-mob-search"><span>Find</span></button>
+    <button type="button" class="btn-ghost" id="btn-mob-more"><span>More</span></button>
+  </nav>
+</div>
+
+<!-- Hidden File Inputs -->
+<input type="file" id="file-input-main" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md,.markdown,.docx,.csv,.xlsx,.pptx,application/pdf,image/*" class="hidden">
+<input type="file" id="file-input-merge" accept=".pdf,application/pdf" multiple class="hidden">
+<input type="file" id="file-input-image" accept="image/png,image/jpeg,image/webp" class="hidden">
+
+<div class="toast-wrap" id="toast-wrap" aria-live="polite"></div>
+
+<!-- MODALS -->
+<div class="modal-backdrop hidden" id="pwd-modal" role="dialog" aria-modal="true" aria-labelledby="pwd-title">
+  <div class="modal-card">
+    <div class="modal-head"><span id="pwd-title">Encrypted PDF</span><button type="button" class="mini-btn btn-ghost" data-close-modal="pwd-modal">&#10005;</button></div>
+    <div class="modal-body">
+      <p style="margin:0;color:var(--text-1);">Enter password to unlock this PDF locally.</p>
+      <input type="password" class="field-input" id="pwd-input" placeholder="PDF password" autocomplete="off">
+      <div id="pwd-err" style="font-size:12px;color:var(--danger);" class="hidden"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn-ghost" id="btn-pwd-cancel">Cancel</button>
+      <button type="button" class="btn-primary" id="btn-pwd-submit">Unlock</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="cmd-modal" role="dialog" aria-modal="true" aria-labelledby="cmd-title">
+  <div class="modal-card">
+    <div class="modal-head"><span id="cmd-title">Command Palette</span><button type="button" class="mini-btn btn-ghost" data-close-modal="cmd-modal">&#10005;</button></div>
+    <div class="modal-body">
+      <input type="search" class="field-input" id="cmd-search" placeholder="Type a command (e.g. redact, ocr, merge, rotate, export)..." autocomplete="off">
+      <div class="cmd-list" id="cmd-list"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="privacy-modal" role="dialog" aria-modal="true" aria-labelledby="priv-title">
+  <div class="modal-card" style="max-width:680px;">
+    <div class="modal-head"><span id="priv-title">Privacy &amp; Network Audit</span><button type="button" class="mini-btn btn-ghost" data-close-modal="privacy-modal">&#10005;</button></div>
+    <div class="modal-body">
+      <div class="check-item">
+        <div>
+          <strong>Document Bytes Uploaded: <span id="priv-upload-bytes" class="badge-ok">0 B</span></strong>
+          <div style="font-size:12px;color:var(--text-1);">All parsing, rendering, OCR, redaction, and exports execute locally in your browser. Outbound payload uploads are actively blocked.</div>
+        </div>
+        <span class="badge-ok">LOCAL ONLY</span>
+      </div>
+      <div>
+        <strong style="font-size:13px;">Pinned Lazy-Loaded Libraries &amp; Licences</strong>
+        <table class="net-table" style="margin-top:6px;">
+          <thead><tr><th>Library</th><th>Pinned Version</th><th>Licence</th><th>Status</th></tr></thead>
+          <tbody id="priv-lib-tbody"></tbody>
+        </table>
+      </div>
+      <div>
+        <strong style="font-size:13px;">Live Outbound Network Log (<span id="priv-req-count">0</span>)</strong>
+        <table class="net-table" style="margin-top:6px;">
+          <thead><tr><th>Time</th><th>Method</th><th>Purpose</th><th>Upload Bytes</th><th>URL</th></tr></thead>
+          <tbody id="priv-net-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-foot"><button type="button" class="btn-primary" data-close-modal="privacy-modal">Close</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop sheet-mobile hidden" id="sig-modal" role="dialog" aria-modal="true" aria-labelledby="sig-title">
+  <div class="modal-card">
+    <div class="modal-head"><span id="sig-title">Signatures &amp; Stamps</span><button type="button" class="mini-btn btn-ghost" data-close-modal="sig-modal">&#10005;</button></div>
+    <div class="modal-body">
+      <div class="seg-tabs">
+        <button type="button" class="seg-tab active" data-sig-tab="draw">Draw</button>
+        <button type="button" class="seg-tab" data-sig-tab="type">Type</button>
+        <button type="button" class="seg-tab" data-sig-tab="stamp">Stamps</button>
+        <button type="button" class="seg-tab" data-sig-tab="saved">Saved (<span id="saved-count">0</span>)</button>
+      </div>
+      <div id="sig-pane-draw" style="display:flex;flex-direction:column;gap:8px;">
+        <canvas class="sig-pad-canvas" id="sig-pad" width="480" height="170"></canvas>
+        <div class="prop-row">
+          <div class="swatch-row" id="sig-colors">
+            <button type="button" class="swatch active" data-sig-color="#0F172A" style="background:#0F172A;" aria-label="Dark ink"></button>
+            <button type="button" class="swatch" data-sig-color="#1D4ED8" style="background:#1D4ED8;" aria-label="Blue ink"></button>
+            <button type="button" class="swatch" data-sig-color="#B91C1C" style="background:#B91C1C;" aria-label="Red ink"></button>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn-ghost" id="btn-sig-clear">Clear</button>
+            <button type="button" class="btn-ghost" id="btn-sig-save">Save</button>
+            <button type="button" class="btn-primary" id="btn-sig-place">Insert</button>
+          </div>
+        </div>
+      </div>
+      <div id="sig-pane-type" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+        <input type="text" class="field-input" id="sig-type-input" placeholder="Type full name or initials...">
+        <div class="action-row">
+          <button type="button" class="btn-ghost" id="btn-sig-type-save">Save</button>
+          <button type="button" class="btn-primary" id="btn-sig-type-place">Insert Signature</button>
+        </div>
+      </div>
+      <div id="sig-pane-stamp" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="action-row">
+          <button type="button" class="btn-ghost" data-stamp="APPROVED" data-stamp-color="#059669">APPROVED</button>
+          <button type="button" class="btn-ghost" data-stamp="CONFIDENTIAL" data-stamp-color="#DC2626">CONFIDENTIAL</button>
+          <button type="button" class="btn-ghost" data-stamp="DRAFT" data-stamp-color="#D97706">DRAFT</button>
+          <button type="button" class="btn-ghost" data-stamp="PAID" data-stamp-color="#2563EB">PAID</button>
+        </div>
+        <div class="action-row">
+          <input type="text" class="field-input" id="custom-stamp-text" placeholder="Custom stamp text..." style="flex:1;">
+          <button type="button" class="btn-ghost" id="btn-custom-stamp-save">Save</button>
+          <button type="button" class="btn-primary" id="btn-custom-stamp-place">Insert</button>
+        </div>
+      </div>
+      <div id="sig-pane-saved" class="hidden"><div class="saved-asset-grid" id="saved-assets-grid"></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop sheet-mobile hidden" id="org-modal" role="dialog" aria-modal="true" aria-labelledby="org-title">
+  <div class="modal-card">
+    <div class="modal-head"><span id="org-title">Extract, Split &amp; Merge PDFs</span><button type="button" class="mini-btn btn-ghost" data-close-modal="org-modal">&#10005;</button></div>
+    <div class="modal-body">
+      <div class="check-item" style="flex-direction:column;">
+        <strong>Extract Page Range</strong>
+        <span style="font-size:12px;color:var(--text-1);">Example: <code>1-3, 5</code></span>
+        <div class="action-row" style="width:100%;">
+          <input type="text" class="field-input" id="extract-range-input" placeholder="e.g. 1-2, 4" style="flex:1;">
+          <button type="button" class="btn-primary" id="btn-do-extract">Extract PDF</button>
+        </div>
+      </div>
+      <div class="check-item" style="flex-direction:column;">
+        <strong>Split Every N Pages</strong>
+        <div class="action-row" style="width:100%;">
+          <input type="number" min="1" value="1" class="field-input" id="split-every-input" style="width:90px;">
+          <button type="button" class="btn-ghost" id="btn-do-split">Download Split PDFs</button>
+        </div>
+      </div>
+      <div class="check-item" style="flex-direction:column;">
+        <strong>Merge / Append Another PDF</strong>
+        <button type="button" class="btn-ghost" id="btn-modal-merge-pdf">Choose PDF(s) to Append</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop sheet-mobile hidden" id="export-modal" role="dialog" aria-modal="true" aria-labelledby="exp-title">
+  <div class="modal-card">
+    <div class="modal-head"><span id="exp-title">Pre-Export Verification</span><button type="button" class="mini-btn btn-ghost" data-close-modal="export-modal">&#10005;</button></div>
+    <div class="modal-body">
+      <div id="precheck-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <label class="check-item" style="cursor:pointer;">
+        <div>
+          <strong>Strip Document Metadata on Export</strong>
+          <div style="font-size:12px;color:var(--text-1);">Clears Title, Author, Subject, Keywords, Creator, Producer, and XMP XML.</div>
+        </div>
+        <input type="checkbox" id="chk-strip-meta" style="width:22px;height:22px;">
+      </label>
+      <div class="prop-row">
+        <span class="prop-label">Output filename</span>
+        <input type="text" class="field-input field-input-sm" id="export-filename" style="flex:1;">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn-ghost" data-close-modal="export-modal">Cancel</button>
+      <button type="button" class="btn-primary" id="btn-confirm-export">Export &amp; Download PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop sheet-mobile hidden" id="mobile-sheet" role="dialog" aria-modal="true" aria-labelledby="mob-sheet-title">
+  <div class="modal-card">
+    <div class="modal-head"><span id="mob-sheet-title">Sheet</span><button type="button" class="mini-btn btn-ghost" data-close-modal="mobile-sheet">&#10005;</button></div>
+    <div class="modal-body" id="mobile-sheet-body"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop sheet-mobile hidden" id="text-modal" role="dialog" aria-modal="true" aria-labelledby="txt-modal-title">
+  <div class="modal-card">
+    <div class="modal-head"><span id="txt-modal-title">Edit Text / Note</span><button type="button" class="mini-btn btn-ghost" data-close-modal="text-modal">&#10005;</button></div>
+    <div class="modal-body">
+      <textarea class="field-input" id="txt-modal-input" rows="4" placeholder="Enter text (supports English, Hindi हिन्दी, Marathi मराठी)..."></textarea>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn-ghost" data-close-modal="text-modal">Cancel</button>
+      <button type="button" class="btn-primary" id="btn-txt-modal-save">Apply</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/storage.js"></script>
+<script src="js/core.js"></script>
+<script src="js/pdf-engine.js"></script>
+<script src="js/tools.js"></script>
+<script src="js/p1-advanced.js"></script>
+<script src="js/merger-office.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
