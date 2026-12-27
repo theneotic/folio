@@ -229,7 +229,7 @@
     }
 
     function toggleTheme() {
-      const cur = document.body.getAttribute('data-theme') || 'dark';
+      const cur = document.body.getAttribute('data-theme') || 'light';
       const next = cur === 'dark' ? 'light' : 'dark';
       document.body.setAttribute('data-theme', next);
       document.getElementById('btn-theme').innerHTML = next === 'dark' ? '&#9790;' : '&#9728;';

@@ -1,26 +1,68 @@
 /* ==========================================================================
-   FOLIO — DESIGN TOKENS (Crisp Zinc Dark & Swiss Daylight)
+   FOLIO — DESIGN TOKENS (Daylight Paper Editorial & Obsidian Night)
    ========================================================================== */
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
-:root, [data-theme="dark"] {
+:root, [data-theme="light"] {
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --bg-0: #FAF9F6;
+  --bg-1: #FFFFFF;
+  --bg-2: #F2EFE9;
+  --bg-3: #E7E2D8;
+  --bg-glass: rgba(255, 255, 255, 0.92);
+  --border: #E4DFD4;
+  --border-strong: #CFC8B8;
+  --text-0: #111827;
+  --text-1: #4B5563;
+  --text-2: #6B7280;
+  --accent: #D94E28;
+  --accent-hover: #BF3E1B;
+  --accent-dim: rgba(217, 78, 40, 0.10);
+  --accent-glow: rgba(217, 78, 40, 0.22);
+  --accent-ink: #FFFFFF;
+  --cta-bg: #111827;
+  --cta-hover: #1F2937;
+  --cta-ink: #FFFFFF;
+  --ok: #059669;
+  --ok-dim: rgba(5, 150, 105, 0.10);
+  --warn: #D97706;
+  --warn-dim: rgba(217, 119, 6, 0.10);
+  --danger: #DC2626;
+  --danger-dim: rgba(220, 38, 38, 0.10);
+  --stage-bg: #EAE6DD;
+  --stage-grid: rgba(17, 24, 39, 0.055);
+  --shadow-sm: 0 2px 8px rgba(17, 24, 39, 0.06);
+  --shadow: 0 16px 40px rgba(17, 24, 39, 0.10);
+  --radius-sm: 7px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+}
+
+[data-theme="dark"] {
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --bg-0: #09090B;
   --bg-1: #111114;
   --bg-2: #18181C;
   --bg-3: #222228;
-  --bg-glass: rgba(17, 17, 20, 0.88);
+  --bg-glass: rgba(17, 17, 20, 0.90);
   --border: #27272E;
   --border-strong: #383842;
   --text-0: #FAFAFA;
   --text-1: #A1A1AA;
   --text-2: #71717A;
-  --accent: #3B82F6;
-  --accent-hover: #60A5FA;
-  --accent-dim: rgba(59, 130, 246, 0.14);
-  --accent-glow: rgba(59, 130, 246, 0.28);
+  --accent: #F97316;
+  --accent-hover: #FB923C;
+  --accent-dim: rgba(249, 115, 22, 0.14);
+  --accent-glow: rgba(249, 115, 22, 0.28);
   --accent-ink: #FFFFFF;
+  --cta-bg: #F97316;
+  --cta-hover: #EA580C;
+  --cta-ink: #FFFFFF;
   --ok: #10B981;
   --ok-dim: rgba(16, 185, 129, 0.14);
   --warn: #F59E0B;
@@ -31,38 +73,4 @@
   --stage-grid: rgba(255, 255, 255, 0.035);
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
   --shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
-  --radius-sm: 7px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
-}
-
-[data-theme="light"] {
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  --bg-0: #F4F5F7;
-  --bg-1: #FFFFFF;
-  --bg-2: #F8FAFC;
-  --bg-3: #E2E8F0;
-  --bg-glass: rgba(255, 255, 255, 0.92);
-  --border: #E2E8F0;
-  --border-strong: #CBD5E1;
-  --text-0: #09090B;
-  --text-1: #52525B;
-  --text-2: #71717A;
-  --accent: #2563EB;
-  --accent-hover: #1D4ED8;
-  --accent-dim: rgba(37, 99, 235, 0.10);
-  --accent-glow: rgba(37, 99, 235, 0.22);
-  --accent-ink: #FFFFFF;
-  --ok: #059669;
-  --ok-dim: rgba(5, 150, 105, 0.10);
-  --warn: #D97706;
-  --warn-dim: rgba(217, 119, 6, 0.10);
-  --danger: #DC2626;
-  --danger-dim: rgba(220, 38, 38, 0.10);
-  --stage-bg: #E4E4E7;
-  --stage-grid: rgba(9, 9, 11, 0.045);
-  --shadow-sm: 0 2px 8px rgba(9, 9, 11, 0.07);
-  --shadow: 0 14px 36px rgba(9, 9, 11, 0.12);
 }

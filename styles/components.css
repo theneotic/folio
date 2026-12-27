@@ -36,13 +36,13 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 
 .btn-primary {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--cta-bg);
+  color: var(--cta-ink);
   font-weight: 600;
-  border-color: var(--accent);
-  box-shadow: 0 2px 12px var(--accent-glow);
+  border-color: var(--cta-bg);
+  box-shadow: var(--shadow-sm);
 }
-.btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--accent-ink); }
+.btn-primary:hover:not(:disabled) { background: var(--cta-hover); border-color: var(--cta-hover); color: var(--cta-ink); }
 .btn-primary:disabled {
   background: var(--bg-2);
   border-color: var(--border);
@@ -158,7 +158,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .split-pane { padding: 20px; }
 }
 .split-pane-right {
-  background: radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.11), transparent 62%), var(--bg-0);
+  background: radial-gradient(circle at 50% 0%, var(--accent-dim), transparent 64%), var(--bg-0);
   justify-content: space-between;
 }
 
@@ -175,10 +175,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 
 .studio-title {
   margin: 0;
-  font-size: 30px;
-  line-height: 1.16;
-  letter-spacing: -0.03em;
-  font-weight: 700;
+  font-family: var(--font-serif);
+  font-size: 36px;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  font-weight: 600;
   max-width: 18ch;
 }
 .studio-sub {
