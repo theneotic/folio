@@ -170,6 +170,30 @@
       }
     }
 
+    async function createSampleDemoPdf() {
+      global.FolioUI.setLoading(true, 'Generating interactive sample PDF...', 40);
+      try {
+        const PDFLib = await FolioLibLoader.getPdfLib();
+        const { rgb, degrees } = PDFLib;
+        const doc = await PDFLib.PDFDocument.create();
+        doc.setTitle('Folio Sample Document');
+        doc.setAuthor('Folio Studio');
+        const p1 = doc.addPage([595.28, 841.89]);
+        p1.drawRectangle({ x: 48, y: 720, width: 499, height: 68, color: rgb(0.93, 0.96, 1) });
+        p1.drawText('FOLIO SAMPLE AGREEMENT - DRAFT', { x: 64, y: 750, size: 18, color: rgb(0.08, 0.14, 0.25) });
+        p1.drawText('Try Replace Text on the heading above, or draw True Redact over the token below:', { x: 48, y: 670, size: 11.5, color: rgb(0.25, 0.3, 0.38) });
+        p1.drawText('CONFIDENTIAL_TOKEN_9842_DEMO', { x: 48, y: 636, size: 14, color: rgb(0.75, 0.12, 0.12) });
+        p1.drawText('Use Add Text to type English, Hindi, or Marathi anywhere on this page.', { x: 48, y: 590, size: 12, color: rgb(0.15, 0.18, 0.24) });
+        const p2 = doc.addPage([595.28, 841.89]);
+        p2.setRotation(degrees(90));
+        p2.drawText('ROTATED 90 DEG LANDSCAPE PAGE - EXPORT COORDS <= 1PT', { x: 100, y: 420, size: 15, color: rgb(0.1, 0.22, 0.45) });
+        await openPrimaryBytes(await doc.save(), 'Folio-Sample.pdf', null);
+      } catch (e) {
+        global.FolioUI.setLoading(false);
+        global.FolioUI.showError('Failed to create sample PDF: ' + e.message);
+      }
+    }
+
     async function getViewportForPageRef(pageRef, scale) {
       const src = FolioState.sources.get(pageRef.sourceId);
       if (!src || !src.pdfJsDoc) throw new Error('Source missing for page');
@@ -179,7 +203,7 @@
       return { page, vp, totalRot };
     }
 
-    return { openPrimaryBytes, appendPdfBytes, createBlankPdf, getViewportForPageRef, loadPdfDocumentBytes };
+    return { openPrimaryBytes, appendPdfBytes, createBlankPdf, createSampleDemoPdf, getViewportForPageRef, loadPdfDocumentBytes };
   })();
 
   const FolioRenderer = (function () {

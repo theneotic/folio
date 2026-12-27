@@ -86,14 +86,17 @@
         <button type="button" class="mini-btn btn-ghost" id="btn-compare-close">Done</button>
       </div>
 
-      <!-- Empty Studio Home -->
+      <!-- Empty Studio Home (Split Technical Layout) -->
       <div class="center-state" id="empty-view">
-        <div class="hero-shell">
-          <div class="hero-card">
-            <span class="hero-eyebrow">100% Client-Side &bull; Zero Uploads &bull; Open Standards</span>
+        <div class="studio-split">
+          <div class="split-pane split-pane-left">
+            <div class="pane-rail">
+              <span>folio.studio / workspace</span>
+              <span>local-first</span>
+            </div>
             <div>
-              <h1 style="margin:0 0 8px;font-size:26px;letter-spacing:-0.03em;">Folio Document Studio</h1>
-              <p style="margin:0;color:var(--text-1);font-size:15px;">Edit PDFs, redact secrets, fill forms, run OCR, merge multi-format files, and edit Office &amp; Markdown documents directly in your browser.</p>
+              <h1 class="studio-title">Documents edited on your machine, down to the point.</h1>
+              <p class="studio-sub" style="margin-top:10px;">Open PDFs, images, Markdown, or Office files. Annotate, redact, OCR, and merge without uploading a single byte.</p>
             </div>
 
             <div class="recovery-banner hidden" id="recovery-banner">
@@ -108,35 +111,66 @@
             </div>
 
             <div class="dropzone" id="dropzone">
-              <svg class="icon" style="width:28px;height:28px;color:var(--accent);" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              <strong style="font-size:15px;">Drop any supported file to begin</strong>
-              <span style="font-size:12px;color:var(--text-2);">PDF (including rotated, cropped &amp; 200+ pages) &bull; PNG/JPEG/WebP &bull; TXT/MD &bull; DOCX &bull; CSV/XLSX &bull; PPTX</span>
-              <div class="action-row" style="margin-top:8px;justify-content:center;">
-                <button type="button" class="btn-primary" id="btn-hero-open">Open File</button>
-                <button type="button" class="btn-ghost" id="btn-hero-blank">Blank PDF</button>
-                <button type="button" class="btn-ghost" id="btn-hero-merge">Multi-File Merger</button>
-                <button type="button" class="btn-ghost" id="btn-hero-privacy">Privacy Audit</button>
+              <div class="dropzone-head">
+                <svg class="icon" style="width:22px;height:22px;color:var(--accent);" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <div>
+                  <strong style="display:block;font-size:14px;">Drop any supported file here</strong>
+                  <span style="font-size:12px;color:var(--text-2);">PDF, PNG/JPEG/WebP, TXT/MD, DOCX, CSV/XLSX, PPTX</span>
+                </div>
               </div>
+              <div class="action-row">
+                <button type="button" class="btn-primary" id="btn-hero-open">Open file</button>
+                <button type="button" class="btn-ghost" id="btn-hero-sample">Load sample PDF</button>
+                <button type="button" class="btn-ghost" id="btn-hero-blank">Blank PDF</button>
+              </div>
+            </div>
+
+            <div class="action-row">
+              <button type="button" class="btn-ghost" id="btn-hero-merge">Multi-file merger</button>
+              <button type="button" class="btn-ghost" id="btn-hero-md">Markdown editor</button>
+              <button type="button" class="btn-ghost" id="btn-hero-privacy">Network audit</button>
             </div>
           </div>
 
-          <div class="quick-grid">
-            <button type="button" class="quick-card" id="btn-hero-md">
-              <strong>Markdown &amp; Text</strong>
-              <span>Calm distraction-free editor with live sanitized preview &amp; PDF export.</span>
-            </button>
-            <div class="quick-card" style="cursor:default;">
-              <strong>True Redaction</strong>
-              <span>250 DPI burn-in + Info/XMP metadata strip, verified to 0 text leaks.</span>
+          <div class="split-pane split-pane-right">
+            <div class="pane-rail">
+              <span>architecture.stack</span>
+              <span style="color:var(--ok);">0 B uploaded</span>
             </div>
-            <div class="quick-card" style="cursor:default;">
-              <strong>Hindi &amp; Marathi</strong>
-              <span>HarfBuzz vector glyph shaping for crisp Devanagari matras &amp; conjuncts.</span>
+
+            <div class="wireframe-stage">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="mono" style="font-size:11px;color:var(--text-2);">Document pipeline</span>
+                <span class="mono" style="font-size:11px;color:var(--accent);">Client memory only</span>
+              </div>
+              <div class="wireframe-layers">
+                <div class="wf-layer">
+                  <span style="display:flex;align-items:center;gap:8px;"><span class="wf-dot"></span>01. Immutable Source</span>
+                  <span class="wf-tag">IndexedDB + SHA</span>
+                </div>
+                <div class="wf-layer accent">
+                  <span style="display:flex;align-items:center;gap:8px;"><span class="wf-dot"></span>02. Document Pt Space</span>
+                  <span class="wf-tag">&le; 1pt rotated delta</span>
+                </div>
+                <div class="wf-layer">
+                  <span style="display:flex;align-items:center;gap:8px;"><span class="wf-dot"></span>03. HarfBuzz Vector</span>
+                  <span class="wf-tag">Devanagari + Unicode</span>
+                </div>
+                <div class="wf-layer">
+                  <span style="display:flex;align-items:center;gap:8px;"><span class="wf-dot"></span>04. Verified Redaction</span>
+                  <span class="wf-tag">250 DPI + 0 text check</span>
+                </div>
+              </div>
             </div>
-            <div class="quick-card" style="cursor:default;">
-              <strong>Offline OCR &amp; Compress</strong>
-              <span>Tesseract worker (eng/hin/mar) &amp; tunable client-side PDF compression.</span>
-            </div>
+
+            <table class="spec-table" aria-label="Technical specifications">
+              <tbody>
+                <tr><td>Viewport</td><td>Virtualized 200+ pages</td></tr>
+                <tr><td>OCR Engine</td><td>Tesseract (eng / hin / mar)</td></tr>
+                <tr><td>History</td><td>120-step exact undo &amp; recovery</td></tr>
+                <tr><td>Office</td><td>DOCX / XLSX / CSV / PPTX</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -192,6 +226,7 @@
           <button type="button" class="tool-btn" id="btn-tool-image">Image</button>
           <button type="button" class="tool-btn" id="btn-tool-sign">Sign / Stamp</button>
         </div>
+        <div class="tool-hint" id="tool-hint">Click an annotation to select, drag, or resize it.</div>
       </div>
 
       <div class="insp-section">

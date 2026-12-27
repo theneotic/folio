@@ -317,6 +317,20 @@
 
     function syncToolButtons() {
       document.querySelectorAll('[data-tool]').forEach(btn => btn.classList.toggle('active', btn.dataset.tool === FolioState.tool));
+      const hints = {
+        select: 'Click an annotation to select, drag, or resize it.',
+        text: 'Click anywhere on a page to place Latin, Hindi, or Marathi text.',
+        replace_text: 'Click any existing PDF text line to sample its background and replace it.',
+        redact: 'Drag over sensitive text to mark it for 250 DPI burn-in and metadata wipe.',
+        highlight: 'Drag across text or regions to add a translucent highlight.',
+        ink: 'Draw freehand strokes directly on the page.',
+        rect: 'Drag to draw a rectangle outline.',
+        circle: 'Drag to draw an ellipse outline.',
+        arrow: 'Drag from start to tip to place a directional arrow.',
+        note: 'Click anywhere to attach a sticky note.'
+      };
+      const el = document.getElementById('tool-hint');
+      if (el) el.textContent = hints[FolioState.tool] || hints.select;
     }
 
     function buildInspectorHtml(container) {
@@ -424,6 +438,8 @@
       document.getElementById('btn-error-open').onclick = openMain;
       document.getElementById('btn-error-reset').onclick = showHome;
       document.getElementById('btn-hero-blank').onclick = () => global.FolioPdfAdapter.createBlankPdf();
+      const btnSample = document.getElementById('btn-hero-sample');
+      if (btnSample) btnSample.onclick = () => global.FolioPdfAdapter.createSampleDemoPdf();
       document.getElementById('btn-hero-merge').onclick = () => openMergerMode();
       document.getElementById('btn-hero-md').onclick = () => openNonPdfMode('Untitled.md', (el) => {
         global.FolioP1.FolioTextMdAdapter.open('# Untitled Note\n\nWrite Markdown or plain text locally.', 'md');
